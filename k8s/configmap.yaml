@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edusmart-config
+  namespace: sdg
+data:
+  SECRET_KEY: "super-secret-key-123"
+  APP_ENV: "Local-Minikube-Production"
+  SCHOOL_NAME: "EduSmart Academy"
+  SCHOOL_TAGLINE: "Pendidikan Berkualitas untuk Semua"

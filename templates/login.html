@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk EduSmart - SDGs 4</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .btn-primary {
+            background-color: #1e3c72;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #2a5298;
+        }
+        .edu-brand {
+            color: #f1c40f;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <div class="card-body">
+                        <!-- BAGIAN INI SUDAH DIUBAH JADI DINAMIS SESUAI CONFIGMAP KUBERNETES -->
+                        <h3 class="text-center mb-1">🎓 <span class="edu-brand">{{ school_name }}</span></h3>
+                        <p class="text-center text-muted small mb-4">{{ tagline }}</p>
+                        
+                        {% if error %}
+                        <div class="alert alert-danger py-2 small text-center">{{ error }}</div>
+                        {% endif %}
+
+                        <form action="/login" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Username</label>
+                                <input type="text" name="username" class="form-control" placeholder="siswa atau guru" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Password</label>
+                                <input type="password" name="password" class="form-control" placeholder="Masukkan password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold text-white">MASUK KELAS</button>
+                        </form>
+                        
+                        {# <div class="mt-4 bg-light p-2 rounded small text-muted text-center" style="font-size: 0.75rem;">
+                            <strong>Akun Demo K8s:</strong><br>
+                            Siswa: <code>siswa</code> / <code>siswa123</code><br>
+                            Guru: <code>guru</code> / <code>guru123</code>
+                        </div> #}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edusmart-deployment
+  namespace: sdg
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edusmart
+  template:
+    metadata:
+      labels:
+        app: edusmart
+    spec:
+      initContainers:
+      - name: init-permissions
+        image: busybox:latest
+        command: ["sh", "-c", "chown -R 1000:1000 /app/data"]
+        volumeMounts:
+        - name: database-storage
+          mountPath: /app/data
+      containers:
+      - name: edusmart-app
+        image: delisya/edusmart:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000
+        envFrom:
+        - configMapRef:
+            name: edusmart-config
+        volumeMounts:
+        - name: database-storage
+          mountPath: /app/data
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "300m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 45
+          periodSeconds: 20
+      volumes:
+      - name: database-storage
+        persistentVolumeClaim:
+          claimName: edusmart-pvc

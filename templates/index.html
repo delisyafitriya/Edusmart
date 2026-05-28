@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSmart Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background-color: #1e3c72 !important; }
+        .edu-gold { color: #f1c40f; font-weight: 700; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .quiz-box { background-color: #ffffff; border-radius: 10px; border-left: 5px solid #f1c40f; padding: 15px; margin-bottom: 15px; }
+        .btn-primary { background-color: #1e3c72; border: none; }
+        .btn-primary:hover { background-color: #2a5298; }
+        .btn-warning { background-color: #f1c40f; border: none; color: #1e3c72; font-weight: bold; }
+        .btn-warning:hover { background-color: #d4ac0d; color: #1e3c72; }
+        .list-group-item { border-radius: 8px !important; margin-bottom: 8px; transition: all 0.2s; cursor: pointer; }
+        .list-group-item:hover { background-color: #ebf3ff; transform: translateX(3px); }
+        .active-materi { border: 2px solid #1e3c72 !important; background-color: #ebf3ff; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">🎓 {{ school_name }} Portal</a>
+            <div class="d-flex align-items-center text-white">
+                <span class="me-3 badge bg-white text-dark py-2">Sesi: {{ username }} [{{ role | upper }}]</span>
+                <a href="/logout" class="btn btn-sm btn-outline-light">Keluar</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-primary border-5">
+            <h1 class="display-6 fw-bold text-dark">Pendidikan Berkualitas</h1>
+            <p class="text-muted mb-1">Motto: <strong>{{ tagline }}</strong></p>
+            <p class="text-muted mb-0 small">Status Cluster K8s Server: <span class="badge bg-dark">{{ env }}</span></p>
+        </div>
+
+        <div class="row g-4">
+            
+            {% if role == 'guru' %}
+            <div class="col-md-5">
+                <div class="card p-3 mb-4">
+                    <h5 class="card-title fw-bold text-primary mb-3">Upload Materi & Kuis</h5>
+                    <form action="/add-material" method="POST" enctype="multipart/form-data">
+                        <div class="bg-light p-3 rounded mb-3 border">
+                            <h6 class="fw-bold text-secondary mb-2">1. Informasi Materi</h6>
+                            <div class="mb-2">
+                                <label class="form-label small mb-0">Judul Materi</label>
+                                <input type="text" name="judul" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small mb-0">Kategori</label>
+                                <input type="text" name="kategori" class="form-control form-control-sm" placeholder="Sains/Math" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small mb-0">File Materi (PDF)</label>
+                                <input type="file" name="file_pdf" class="form-control form-control-sm" accept=".pdf">
+                            </div>
+                        </div>
+
+                        <div class="bg-dark text-white p-3 rounded mb-3">
+                            <h6 class="fw-bold text-warning d-flex justify-content-between align-items-center">
+                                <span>2. Soal Kuis Terikat</span>
+                                <button type="button" class="btn btn-xs btn-outline-warning text-white py-0 px-2" style="font-size:0.75rem;" onclick="addQuizRow()">+ Tambah Soal</button>
+                            </h6>
+                            <p class="text-muted" style="font-size:0.7rem;">Kosongkan jika materi ini tidak ingin diberi kuis.</p>
+                            
+                            <div id="quiz-container">
+                                <div class="bg-secondary p-2 rounded mb-2 text-dark border-start border-warning border-4 quiz-row">
+                                    <div class="mb-1">
+                                        <input type="text" name="pertanyaan[]" class="form-control form-control-sm" placeholder="Pertanyaan Soal 1">
+                                    </div>
+                                    <div class="row g-1 mb-1">
+                                        <div class="col"><input type="text" name="opsi_a[]" class="form-control form-control-sm" placeholder="Opsi A"></div>
+                                        <div class="col"><input type="text" name="opsi_b[]" class="form-control form-control-sm" placeholder="Opsi B"></div>
+                                        <div class="col"><input type="text" name="opsi_c[]" class="form-control form-control-sm" placeholder="Opsi C"></div>
+                                    </div>
+                                    <div>
+                                        <input type="text" name="jawaban[]" class="form-control form-control-sm bg-warning-subtle" placeholder="Kunci Jawaban (Harus sama persis)">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">Terbitkan Paket Pembelajaran</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card p-3">
+                    <h5 class="card-title fw-bold text-success mb-3">📈 Live Rekap Nilai Rata-Rata Evaluasi (Mode Guru)</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nama Siswa</th>
+                                    <th>Materi Target</th>
+                                    <th>Nilai Rata-Rata Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for score in scores %}
+                                <tr>
+                                    <td><strong>{{ score.nama }}</strong></td>
+                                    <td>{{ score.materi }}</td>
+                                    <td><span class="badge {% if score.nilai >= 70 %}bg-success{% else %}bg-danger{% endif %} fs-6">{{ score.nilai }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if role == 'siswa' %}
+            <div class="col-md-6">
+                <div class="card p-3 mb-4">
+                    <h5 class="card-title fw-bold text-primary mb-3">📖 Pojok Ruang Baca Mandiri</h5>
+                    <p class="text-muted small">Klik materi untuk membuka daftar soal kuis terikatnya!</p>
+                    <div class="list-group">
+                        {% for mat in materials %}
+                        <div class="list-group-item p-3 shadow-sm d-flex justify-content-between align-items-center {% if selected_material and selected_material.id == mat.id %}active-materi{% endif %}" onclick="location.href='/?materi_id={{ mat.id }}'">
+                            <div>
+                                <h6 class="mb-1 fw-bold text-dark">{{ mat.judul }}</h6>
+                                <small class="text-muted d-block mb-1">Pengajar: {{ mat.oleh }}</small>
+                                <span class="badge bg-primary">{{ mat.kategori }}</span>
+                                <span class="badge bg-secondary">{{ mat.kuis|length }} Soal</span>
+                            </div>
+                            <div>
+                                {% if mat.file_pdf %}
+                                <a href="/static/uploads/{{ mat.file_pdf }}" target="_blank" class="btn btn-sm btn-outline-primary fw-bold" onclick="event.stopPropagation();">
+                                    📄 PDF
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card p-3">
+                    <h5 class="card-title fw-bold text-success mb-2">🎯 Riwayat Nilai Kuis Kamu</h5>
+                    <p class="text-muted small">Daftar nilai evaluasi pengerjaan kuis interaktif milikmu.</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Materi Pembelajaran</th>
+                                    <th>Skor Hasil</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set hasil_ada = false %}
+                                {% for score in scores %}
+                                    {% if score.nama == username %}
+                                    <tr>
+                                        <td><small><strong>{{ score.materi }}</strong></small></td>
+                                        <td><span class="badge {% if score.nilai >= 70 %}bg-success{% else %}bg-danger{% endif %}">{{ score.nilai }}</span></td>
+                                    </tr>
+                                    {% set hasil_ada = true %}
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if not hasil_ada %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted small py-3">Kamu belum mengerjakan kuis apa pun hari ini.</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h5 class="card-title fw-bold text-dark mb-3">📝 Lembar Kuis Berdasarkan Materi</h5>
+                    
+                    {% if selected_material %}
+                        <div class="alert alert-info py-2 small mb-3">Materi aktif: <strong>{{ selected_material.judul }}</strong></div>
+                        
+                        {% if selected_material.kuis|length > 0 %}
+                        <form id="bulkQuizForm">
+                            <input type="hidden" name="materi_id" value="{{ selected_material.id }}">
+                            
+                            {% for q in selected_material.kuis %}
+                            <div class="quiz-box shadow-sm bg-white border-start border-warning border-4 mb-3">
+                                <p class="fw-bold mb-2 small text-dark">Soal {{ q.id_soal }}: {{ q.pertanyaan }}</p>
+                                {% for opsi in q.opsi %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="jawaban_{{ q.id_soal }}" value="{{ opsi }}" required>
+                                    <label class="form-check-label small text-secondary">{{ opsi }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                            
+                            <button type="submit" class="btn btn-warning w-100 shadow-sm fw-bold">Kirim Semua Jawaban Kuis</button>
+                        </form>
+                        {% else %}
+                        <p class="text-muted small italic p-3 text-center">Materi ini tidak memiliki kuis tugas evaluasi.</p>
+                        {% endif %}
+                        
+                    {% else %}
+                        <div class="text-center p-5 text-muted bg-white rounded border">
+                            <p class="mb-0 small">⚠️ Silakan klik salah satu materi di sebelah kiri untuk melihat daftar soal kuis.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <script>
+        let soalCount = 1;
+        function addQuizRow() {
+            soalCount++;
+            const container = document.getElementById('quiz-container');
+            const newRow = document.createElement('div');
+            newRow.className = "bg-secondary p-2 rounded mb-2 text-dark border-start border-warning border-4 quiz-row";
+            newRow.innerHTML = `
+                <div class="mb-1">
+                    <input type="text" name="pertanyaan[]" class="form-control form-control-sm" placeholder="Pertanyaan Soal ${soalCount}">
+                </div>
+                <div class="row g-1 mb-1">
+                    <div class="col"><input type="text" name="opsi_a[]" class="form-control form-control-sm" placeholder="Opsi A"></div>
+                    <div class="col"><input type="text" name="opsi_b[]" class="form-control form-control-sm" placeholder="Opsi B"></div>
+                    <div class="col"><input type="text" name="opsi_c[]" class="form-control form-control-sm" placeholder="Opsi C"></div>
+                </div>
+                <div>
+                    <input type="text" name="jawaban[]" class="form-control form-control-sm bg-warning-subtle" placeholder="Kunci Jawaban (Harus sama persis)">
+                </div>
+            `;
+            container.appendChild(newRow);
+        }
+
+        const bulkForm = document.getElementById('bulkQuizForm');
+        if(bulkForm) {
+            bulkForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+
+                fetch('/submit-bulk-quiz', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    location.href = '/';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
